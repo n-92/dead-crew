@@ -34,10 +34,9 @@ npm run dev
 ```
 
 Then open http://localhost:5191. The game is complete without any AI: written lines and
-simple rules take over whenever the AI is off, slow or wrong. The online version plays this way, because the live AI
-needs a computer that can run the models. To see the AI react to you, run it on your own computer:
+simple rules take over whenever the AI is off, slow or wrong. The online version has the live AI, with a daily limit.
 
-The live AI is an open model that runs on your own computer, with no account, key or cost. Install
+On your own computer the live AI is an open model with no account, key or cost. Install
 [Ollama](https://ollama.com), then get the model once (16 GB, and it needs about 18 GB of free memory):
 
 ```bash
@@ -110,7 +109,8 @@ sends back the crew's banter, lines for later moments, and one boss plan.
 - **It can't make you wait.** You can start the next life at any time. The other levels ask a little early, while you finish a room. If the answer is late, the written lines and a simple rule step in.
 - **It can't be talked into things.** Players never send it text, and the server rejects any report that doesn't fit.
 - **It can't be rude.** Answers with insults or anything grim are thrown away on the server.
-- **It can't run up a bill.** It runs on our own computer. The server also allows only 40 requests a minute and 2,000 a day. If you point it at a paid host, set a spending limit there too, because the count is kept in memory.
+- **It can't run up a bill.** Online, all players together get 250 answers and 1,800 spoken lines a day, and each visitor a few a minute. After that, the written lines take over. On your own computer it allows 40 requests a minute and 2,000 a day.
+- **It can't talk nonsense.** Answers with scraps of code in them are thrown away too.
 
 **The voices.** An open voice model, Qwen3-TTS, acts every line. Each character has five or six short performances in
 `art/voices/takes`, one for each mood, such as cheering, warning, dry or sulking. We designed them from written
@@ -120,14 +120,15 @@ The recorder makes four takes of each and keeps the one with the right words, th
 
 All 309 written lines are recorded beforehand in `public/voices`, so they work with no server at all. Live lines
 are spoken by the server moments after the AI writes them. It only speaks lines it has just written, so nobody can
-make the characters say something of their own. A test fails if a written line has no recording or no direction.
+make the characters say something of their own. Online, the same voice model runs at DeepInfra, with the same
+performances (`art/voices/online.json` holds their names there). A test fails if a written line has no recording or no direction.
 
 **What we used**
 
 | Tool | What it did | Licence | When |
 |---|---|---|---|
-| Gemma 4 26B, run by Ollama | Live lines and the boss's plans | Apache 2.0 | December 2026 |
-| Qwen3-TTS 1.7B, run by mlx-audio | All voices. VoiceDesign made the performances, Base speaks the lines | Apache 2.0 | December 2026 |
+| Gemma 4 26B, run by Ollama, and online through Netlify's AI Gateway | Live lines and the boss's plans | Apache 2.0 | December 2026 |
+| Qwen3-TTS 1.7B, run by mlx-audio, and online by DeepInfra | All voices. VoiceDesign made the performances, Base speaks the lines | Apache 2.0 | December 2026 |
 | Whisper large v3 turbo | Checks that each recording says the right words. Not part of the game | MIT | December 2026 |
 | Claude Code | Code, model scripts and tests | Paid plan | December 2026 |
 
@@ -141,6 +142,7 @@ make the characters say something of their own. A test fails if a written line h
 | `src/game` | Lives, ghosts carried between lives, and saved progress |
 | `src/ai` | What the AI is told, what it may answer, and the written lines used without it |
 | `server` | Talks to the AI model and speaks its lines |
+| `netlify/functions` | The same server for the online version, with its limits |
 | `public/voices` | The recorded lines, made by `npm run voices` |
 | `art` | Python scripts that build the models in Blender, and the voices' performances and directions |
 | `src/view` | Draws the world with three.js. It never changes the game |
@@ -182,4 +184,7 @@ Models are original and built in Blender from our own scripts. Sounds and music 
 ## Hosting
 
 `npm run build` makes a static site in `dist`, with the recorded voices. `netlify.toml` holds the settings for Netlify.
-The live AI runs in `npm run dev` and `npm run preview`.
+The live AI runs in `npm run dev` and `npm run preview`, and online in `netlify/functions`. Netlify pays for the lines
+from the site's own credits and needs no key. For voices, put a DeepInfra key in the site's settings as
+`DEEPINFRA_API_KEY`, then run `node tools/online-voices.mjs` once with the same key to copy the performances there.
+`AI_PER_DAY` and `VOICES_PER_DAY` change the limits. Without any of this, the written lines are used.

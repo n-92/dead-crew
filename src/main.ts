@@ -95,6 +95,7 @@ function begin(character: CharacterId): void {
   stage.startPlay(!again);
   session.start(character, again && direction ? direction.plan : 'standard');
   lines = direction ?? FIRST_LINES;
+  if (live) for (const l of [lines.bossArrives, lines.lowHealth, lines.bossAngry]) sound.ready(l.speaker, l.line);
   report = directed = null;
   said.clear();
   sound.jingle('start');
@@ -136,6 +137,7 @@ function askDirector(): void {
     // Too late if the player has already moved on.
     if (report !== asked) return;
     directed = answer;
+    if (answer.source === 'ai') for (const l of [...answer.direction.banter, { speaker: 'boss' as const, line: answer.direction.taunt }]) sound.ready(l.speaker, l.line);
     if (linger <= 0) screens.scene(directed, session);
   });
 }

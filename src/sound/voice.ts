@@ -8,6 +8,15 @@ const PITCH: Record<Voiced, number> = { juno: 1, mika: 1, boss: 0.9 };
 
 const PATIENCE = 2500;
 
+/** Recordings were made equally loud beforehand. Live lines come as they are, and are usually quieter. */
+const LOUD = 0.122;
+export function boost(samples: Float32Array): number {
+  let sum = 0;
+  let peak = 0;
+  for (const x of samples) { sum += x * x; peak = Math.max(peak, Math.abs(x)); }
+  return peak ? Math.min(3, LOUD / Math.sqrt(sum / samples.length), 0.9 / peak) : 1;
+}
+
 /** Speaks the crew's lines. Written ones are recordings, and live ones come from the server that wrote them. */
 export class Voice {
   private clips = new Map<string, Promise<AudioBuffer | null>>();
@@ -36,7 +45,7 @@ export class Voice {
     source.buffer = clip;
     source.playbackRate.value = PITCH[speaker];
     const gain = this.ctx.createGain();
-    gain.gain.value = 2.1;
+    gain.gain.value = 2.1 * (FILES.has(key) ? 1 : boost(clip.getChannelData(0)));
     source.connect(gain).connect(this.out);
     if (speaker === 'boss') {
       const echo = this.ctx.createDelay(0.1);

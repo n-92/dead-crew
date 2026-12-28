@@ -163,7 +163,12 @@ export class RoomMode {
       // Too late if something else has happened since.
       if (this.report !== asked) return;
       this.directed = answer;
-      if (answer.source === 'ai' && moment !== 'finished') this.sound.ready('boss', answer.direction.taunt);
+      if (answer.source === 'ai') {
+        // Fetched now, so the voices are there when the words are.
+        const { banter, taunt, trouble } = answer.direction;
+        const soon: Line[] = moment === 'finished' ? banter : [...(moment === 'next' ? [] : banter.slice(0, 1)), { speaker: 'boss', line: taunt }, trouble];
+        for (const { speaker, line } of soon) this.sound.ready(speaker, line);
+      }
       if (moment === 'finished') { if (!this.playing) this.onFinale(); }
       // Nothing in a puzzle depends on the answer, so a late one is still welcome.
       else if (!this.level.usePlan && this.linger <= 0) this.screens.follow(this.answer());

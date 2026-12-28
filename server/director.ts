@@ -110,7 +110,11 @@ class Budget {
 }
 
 /** Any server that speaks the common chat format: Ollama or llama.cpp here, or a host that runs open models. */
-export interface Model { url: string; name: string; key?: string }
+export interface Model {
+  url: string; name: string; key?: string;
+  /** Extra settings some hosts understand, such as which computers may answer. */
+  extra?: Record<string, unknown>;
+}
 export const modelFromSettings = (env: Record<string, string | undefined>): Model => ({
   url: (env.AI_URL || 'http://localhost:11434/v1').replace(/\/$/, ''), name: env.AI_MODEL || 'gemma4:26b', ...(env.AI_KEY ? { key: env.AI_KEY } : {}),
 });
@@ -119,7 +123,11 @@ export interface DirectorOptions {
   model?: Model;
   fetch?: typeof fetch;
   /** Told every answer, so the lines can be spoken. */
-  onLines?: (lines: Spoken[]) => void;
+  onLines?: (lines: Spoken[]) => void | Promise<void>;
+  /** Counts one answer and says whether it is still within the limits. Without it, counts are kept in memory. */
+  allow?: () => boolean | Promise<boolean>;
+  /** Our own model needs waking when the page opens. A host is always up, and saying hello to it costs money. */
+  sleeps?: boolean;
   perMinute?: number;
   perDay?: number;
   log?: (message: string) => void;
@@ -137,11 +145,15 @@ const fail = (status: number, error: string) => Response.json({ error }, { statu
 /** Prompts are not promises, so rude answers are thrown away and the written lines are used. */
 const UNKIND = /\b(idiots?|incompeten\w*|stupid|dumb|morons?|losers?|pathetic|ugly|fat|shut up|kill\w*|murder\w*|die|dies|died|dead|death|blood\w*|damn|hell|crap|sh[i1]t\w*|f[u*]ck\w*|ass|bitch\w*|bastard\w*|sexy?)\b/i;
 
+/** Some hosts let scraps of the answer's own code leak into a line. Nobody says those marks aloud. */
+export const garbled = (line: string): boolean => /[{}[\]\\/_<>|=`~^@#*]|[!?]\s*[a-z]|[^.]\.\s+[a-z]|"\s*:|"\s*,\s*"|'\s*,\s*'|\w{22,}/.test(line) || (line.match(/"/g)?.length ?? 0) % 2 === 1;
+
 class ModelError extends Error { constructor(readonly status: number, readonly reason: string, note: string) { super(note); } }
 
 /** Uses only web-standard Request and Response, so it can run on most hosts. */
 export function createDirector(options: DirectorOptions = {}): (request: Request) => Promise<Response> {
   const budget = new Budget(options.perMinute ?? 40, options.perDay ?? 2_000);
+  const allow = options.allow ?? (() => budget.allow());
   const log = options.log ?? (() => {});
   const chat = connect(options.model ?? modelFromSettings({}), options.fetch ?? fetch);
   let woken = 0;
@@ -150,7 +162,7 @@ export function createDirector(options: DirectorOptions = {}): (request: Request
     if (!sameSite(request)) return fail(403, 'Wrong site');
     // The page says hello when it loads. An open model needs a few seconds to get up, which nobody should wait for later.
     if (request.method === 'GET') {
-      if (Date.now() - woken > 120_000) { woken = Date.now(); chat('Say hi.', 'Hi!', z.object({ hi: z.string() }), 60_000).catch((e: unknown) => { woken = 0; log(String((e as Error).message)); }); }
+      if (options.sleeps !== false && Date.now() - woken > 120_000) { woken = Date.now(); chat('Say hi.', 'Hi!', z.object({ hi: z.string() }), 60_000).catch((e: unknown) => { woken = 0; log(String((e as Error).message)); }); }
       return Response.json({}, { status: 202 });
     }
     if (request.method !== 'POST') return fail(405, 'Use POST');
@@ -162,13 +174,15 @@ export function createDirector(options: DirectorOptions = {}): (request: Request
     const room = typeof json === 'object' && json !== null && 'level' in json;
     const report = (room ? RoomReportSchema : ReportSchema).safeParse(json);
     if (!report.success) return fail(400, 'Not a valid report');
-    if (!budget.allow()) return fail(429, 'Too many requests');
+    if (!await allow()) return fail(429, 'Too many requests');
 
     try {
       const direction = await ('level' in report.data ? writeRoom(chat, report.data) : chat(FIGHT, `${factsOf(report.data)}\n- His plan now: ${report.data.currentPlan}.`, newPlan(report.data.currentPlan)));
       const lines = linesOf(direction, report.data);
+      if ([direction.taunt, ...direction.banter.map((b) => b.line), ...lines.map((l) => l.line)].some(garbled)) throw new ModelError(502, 'No usable answer', 'The answer was garbled.');
       if (lines.some(({ line }) => UNKIND.test(line))) throw new ModelError(502, 'No usable answer', 'The answer was unkind.');
-      options.onLines?.(lines);
+      // Without their voices the lines are still worth showing.
+      try { await options.onLines?.(lines); } catch (error) { log(`Could not keep the lines: ${String(error)}`); }
       return Response.json(direction);
     } catch (error) {
       const known = error instanceof ModelError ? error : new ModelError(502, 'No usable answer', error instanceof Error ? error.message : String(error));
@@ -216,7 +230,7 @@ function connect(model: Model, send: typeof fetch): Chat {
         headers: { 'content-type': 'application/json', ...(model.key ? { authorization: `Bearer ${model.key}` } : {}) },
         signal: AbortSignal.timeout(patience),
         body: JSON.stringify({
-          model: model.name, max_tokens: 400, temperature: 0.8,
+          ...model.extra, model: model.name, max_tokens: 400, temperature: 0.8,
           // These are one-liners. Thinking first would only make them late.
           reasoning_effort: 'none',
           messages: [{ role: 'system', content: `${system}\n\n${shapeOf(schema)}` }, { role: 'user', content: facts }],

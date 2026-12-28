@@ -17,6 +17,7 @@
     "art": "/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P art/build_cast.py"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "three": "^0.188.0",
     "zod": "^4.6.7"
   },
