@@ -1,0 +1,25 @@
+{
+ "juno": {
+  "cheer": "Yes! Look at that! We actually did it, and it was brilliant!",
+  "warn": "Watch out! There is another one, right behind you! Go, go!",
+  "laugh": "Ha! Did you see his face? That was the best thing ever!",
+  "dry": "Well. That was very, very clever of him. I am so impressed.",
+  "moan": "Oh no. Not again. That is just so unfair, and I am soaked.",
+  "warm": "Hey, that was so close! Come on, you have really got this one."
+ },
+ "mika": {
+  "cheer": "Yes! Look at that! We actually did it, and it was brilliant!",
+  "warn": "Watch out! There is another one, right behind you! Go, go!",
+  "laugh": "Ha! Did you see his face? That was the best thing ever!",
+  "dry": "Well. That was very, very clever of him. I am so impressed.",
+  "moan": "Oh no. Not again. That is just so unfair, and I am soaked.",
+  "warm": "Hey, that was so close! Come on, you have really got this one."
+ },
+ "boss": {
+  "pompous": "This town belongs to me! Every brick, every door, every spoon!",
+  "furious": "Get out! Get off my roof this instant, you horrible little pests!",
+  "panic": "No, no, no! Not my money! Somebody stop them! Please!",
+  "gloat": "Oh, this will be delightful. I have a little surprise for you.",
+  "sulk": "Fine. Take it. I never liked that one anyway. I have others."
+ }
+}

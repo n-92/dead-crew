@@ -1,0 +1,31 @@
+{
+  "name": "dead-crew",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "balance": "vite build --ssr tests/unit/balance.manual.ts --outDir node_modules/.balance --logLevel error && node node_modules/.balance/balance.manual.js",
+    "balance:levels": "vite build --ssr tests/unit/levels.manual.ts --outDir node_modules/.balance --logLevel error && node node_modules/.balance/levels.manual.js",
+    "film": "node tools/film.mjs",
+    "voices": "vite build --ssr tests/record-voices.ts --outDir node_modules/.balance --logLevel error && node node_modules/.balance/record-voices.js",
+    "art": "/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P art/build_cast.py"
+  },
+  "dependencies": {
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

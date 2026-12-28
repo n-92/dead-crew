@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#86d3f2">
+  <meta name="description" content="Every life you lose comes back to fight beside you.">
+  <title>Dead Crew</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23ff6b57'/><path d='M8 25V14a8 8 0 0 1 16 0v11l-2.7-2.6L18.7 25 16 22.4 13.3 25l-2.6-2.6z' fill='%23fff4e2'/><ellipse cx='13' cy='14' rx='1.6' ry='2.5' fill='%23231540'/><ellipse cx='19' cy='14' rx='1.6' ry='2.5' fill='%23231540'/></svg>">
+  <link rel="stylesheet" href="/src/ui/style.css">
+</head>
+<body>
+  <canvas id="stage" aria-label="Game arena" tabindex="-1"></canvas>
+  <div id="shade"></div>
+  <div id="danger"></div>
+
+  <div id="hud" hidden>
+    <div id="me">
+      <img id="me-face" alt="">
+      <div>
+        <div id="health" role="img"></div>
+        <div id="mine" class="bar" role="img" hidden><i id="mine-lag"></i><i id="mine-fill"></i></div>
+        <div id="spirit" class="bar" hidden><i></i><span>Next ghost</span></div>
+        <div id="lives" role="img"></div>
+        <div id="purse" hidden><i></i><b></b></div>
+      </div>
+    </div>
+    <div id="boss" hidden>
+      <img id="boss-face" alt="" hidden>
+      <span id="boss-name">The Landlord</span>
+      <div class="bar"><i id="boss-lag"></i><i id="boss-fill"></i></div>
+      <div id="trip" hidden><i></i><em>Harbour</em></div>
+    </div>
+  </div>
+  <div id="room" hidden>
+    <b id="room-name"></b>
+    <div id="tally" class="bar" hidden><i></i><span></span></div>
+    <div><button type="button" id="restart">Start over</button><button type="button" id="skip" hidden>Skip room</button><button type="button" id="leave">Leave</button></div>
+  </div>
+  <div id="banner" hidden><b></b><span></span></div>
+  <div id="talk" hidden><img alt=""><p><b></b><span></span><em></em></p></div>
+  <p id="hint" hidden></p>
+  <div id="pointer" hidden><i></i><b></b></div>
+  <div id="stick" hidden><i></i></div>
+  <button id="dash" type="button" hidden>Dash</button>
+  <button id="mute" type="button" aria-pressed="false" aria-label="Sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5V4.5L8 9z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5"/></svg>
+  </button>
+
+  <main id="menu">
+    <header>
+      <h1 id="headline">Dead Crew</h1>
+      <p id="message">Loading…</p>
+      <div id="remaining" class="bar" hidden><i id="remaining-fill"></i></div>
+    </header>
+    <div id="scene" hidden>
+      <ul id="banter"></ul>
+    </div>
+    <footer>
+      <p id="notice"></p>
+      <div id="levels" role="group" aria-label="Level"><p id="level-name" aria-hidden="true"></p><div id="stamps"></div></div>
+      <div id="cards"></div>
+    </footer>
+    <button id="credits-open" type="button">Credits</button>
+  </main>
+  <div id="start" hidden><button type="button"></button></div>
+  <div id="guide" role="dialog" aria-modal="true" aria-label="How to play" hidden></div>
+  <div id="credits" role="dialog" aria-modal="true" aria-label="Credits" hidden><h2>Dead Crew</h2><ul></ul><dl></dl><button type="button">Back</button></div>
+  <div id="paused" hidden><p>Paused</p><button type="button" id="resume">Keep playing</button></div>
+  <div id="curtain" hidden></div>
+  <p id="announce" class="sr" aria-live="polite"></p>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
